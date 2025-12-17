@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Cartografía ENAIRE – Set 3 (100)</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f4f4f4;padding:20px}
+.container{max-width:1000px;margin:auto;background:#fff;padding:20px;border-radius:8px}
+h1{text-align:center}
+.question{margin-bottom:18px}
+.options button{display:block;width:100%;margin:4px 0;padding:10px;border:1px solid #ccc;border-radius:5px;cursor:pointer;background:#eee;text-align:left}
+.options button.correct{background:#c8f7c5;border-color:#2ecc71}
+.options button.wrong{background:#f7c5c5;border-color:#e74c3c}
+.explanation{font-size:.9em;margin-top:5px}
+#score{font-weight:bold;margin:15px 0}
+#final{display:none;text-align:center}
+#finish{background:#333;color:#fff;padding:10px 20px;border:none;border-radius:5px;cursor:pointer}
+</style>
+</head>
+
+<body>
+<div class="container">
+<h1>Cartografía – Test Examen ENAIRE (Set 3 · 100 preguntas)</h1>
+<div id="score">Aciertos: 0 | Errores: 0</div>
+<div id="quiz"></div>
+<button id="finish" onclick="finishTest()">Finalizar test</button>
+<div id="final"></div>
+</div>
+
+<script>
+const questions = [
+/* 1–20 Geodesia y Tierra */
+{q:"1. El achatamiento terrestre se debe principalmente a:",a:["La traslación","La rotación","La precesión","La nutación"],c:1,e:"La fuerza centrífuga de la rotación ensancha el ecuador."},
+{q:"2. El radio medio terrestre se mide desde:",a:["El geoide","El elipsoide","El centro de la Tierra","El nivel del mar local"],c:2,e:"Definición esférica simplificada."},
+{q:"3. La circunferencia terrestre aproximada es:",a:["12.742 km","20.000 km","40.076 km","6.371 km"],c:2,e:"Dato típico de examen."},
+{q:"4. El eje de rotación apunta aproximadamente a:",a:["El Sol","La Luna","La estrella polar","El centro galáctico"],c:2,e:"Referencia astronómica clásica."},
+{q:"5. Dos meridianos opuestos forman:",a:["Un círculo menor","Un paralelo","Un círculo máximo","Un casquete"],c:2,e:"Propiedad geométrica."},
+{q:"6. Los hemisferios oriental y occidental se definen respecto a:",a:["Ecuador","Trópicos","Greenwich","Polos"],c:2,e:"Meridiano origen."},
+{q:"7. Un paralelo existe por:",a:["Algunos puntos","Solo polos","Cualquier punto","Solo el ecuador"],c:2,e:"Propiedad de los paralelos."},
+{q:"8. El círculo polar ártico se relaciona con:",a:["La rotación","La traslación","La inclinación del eje","La precesión"],c:2,e:"Inclinación axial."},
+{q:"9. El valor 23º27’ corresponde a:",a:["Latitud máxima","Longitud máxima","Inclinación del eje","Declinación media"],c:2,e:"Ángulo axial."},
+{q:"10. El modelo esférico de la Tierra se usa porque:",a:["Es exacto","Es más real que el geoide","Simplifica cálculos","Evita distorsiones"],c:2,e:"Aproximación práctica."},
+
+/* 11–25 Movimientos */
+{q:"11. El movimiento terrestre con velocidad angular variable es:",a:["Traslación","Rotación","Precesión","Nutación"],c:1,e:"Influencia gravitatoria lunar."},
+{q:"12. La eclíptica es:",a:["Plano ecuatorial","Órbita terrestre","Trayectoria lunar","Plano magnético"],c:1,e:"Órbita alrededor del Sol."},
+{q:"13. El solsticio de verano en el hemisferio norte ocurre cuando el Sol incide sobre:",a:["Ecuador","Trópico de Capricornio","Trópico de Cáncer","Círculo polar"],c:2,e:"Incidencia perpendicular."},
+{q:"14. El día más corto del año en el hemisferio norte corresponde a:",a:["Equinoccio","Solsticio de invierno","Afelio","Perihelio"],c:1,e:"Efecto estacional."},
+{q:"15. La precesión modifica principalmente:",a:["Duración del día","Posición de las estrellas","Clima","Distancia al Sol"],c:1,e:"Cambio lento de referencia."},
+{q:"16. La nutación tiene un periodo aproximado de:",a:["1 año","18 años","26.000 años","50 años"],c:1,e:"Oscilación superpuesta."},
+{q:"17. El norte magnético varía por:",a:["Rotación","Traslación","Precesión y nutación","Escala"],c:2,e:"Efecto combinado."},
+{q:"18. El perihelio se caracteriza por:",a:["Máxima distancia al Sol","Mínima distancia al Sol","Máxima inclinación","Cambio de estación"],c:1,e:"No confundir con estaciones."},
+{q:"19. El afelio ocurre cuando:",a:["Es verano en el norte","La Tierra está más lejos del Sol","El día es más largo","El eje es perpendicular"],c:1,e:"Trampa habitual."},
+{q:"20. Las estaciones se deben principalmente a:",a:["Distancia al Sol","Inclinación del eje","Velocidad orbital","Precesión"],c:1,e:"Clave conceptual."},
+
+/* 21–35 Navegación básica */
+{q:"21. El campo magnético terrestre se comporta como:",a:["Un dipolo","Un cuadripolo","Un monopolo","Un campo uniforme"],c:0,e:"Modelo simplificado."},
+{q:"22. El polo sur magnético es donde:",a:["Entran las líneas","Salen las líneas","Coincide con el geográfico","No existe"],c:1,e:"Convención física."},
+{q:"23. Una declinación Este se considera:",a:["Negativa","Positiva","Nula","Variable"],c:1,e:"Convención ENAIRE."},
+{q:"24. El rumbo geográfico se mide desde:",a:["Norte magnético","Norte verdadero","Ecuador","Greenwich"],c:1,e:"Referencia geográfica."},
+{q:"25. Los rumbos se miden en sentido:",a:["Antihorario","Horario","Este-Oeste","Norte-Sur"],c:1,e:"Sentido de las agujas."},
+{q:"26. La ruta representa:",a:["Movimiento real","Intención de trayectoria","Deriva","Derrota"],c:1,e:"Concepto teórico."},
+{q:"27. La deriva es un ángulo entre:",a:["Rumbo y derrota","Ruta y movimiento real","Ruta y viento","Rumbo y viento"],c:1,e:"Definición precisa."},
+{q:"28. Con viento nulo:",a:["Hay deriva","Derrota ≠ ruta","Rumbo = ruta","No hay rumbo"],c:2,e:"Condición ideal."},
+{q:"29. La derrota refleja:",a:["Planificación","Resultado real","Rumbo magnético","Declinación"],c:1,e:"Trayectoria efectiva."},
+{q:"30. El viento cruzado máximo genera:",a:["Menor deriva","Mayor deriva","Deriva nula","Cambio de ruta"],c:1,e:"Perpendicular."},
+{q:"31. La ortodrómica es preferible en:",a:["Distancias cortas","Grandes distancias","Vuelos VFR","Rodaje"],c:1,e:"Ahorro de distancia."},
+{q:"32. La loxodrómica es útil porque:",a:["Es más corta","Mantiene rumbo constante","Es ortodrómica","No se curva"],c:1,e:"Simplicidad."},
+{q:"33. La diferencia entre rutas aumenta cuando:",a:["Disminuye la distancia","Aumenta la latitud","Aumenta la distancia","Se vuela al ecuador"],c:2,e:"Trampa conceptual."},
+{q:"34. La NM se define sobre:",a:["Paralelo","Meridiano","Círculo máximo","Ecuador"],c:2,e:"Minuto de arco máximo."},
+{q:"35. Una NM equivale a un minuto de:",a:["Latitud","Longitud","Rumbo","Deriva"],c:0,e:"Definición clásica."},
+
+/* 36–55 Sistemas y escalas */
+{q:"36. Un sistema de referencia incluye:",a:["Solo coordenadas","Coordenadas y datum","Proyección","Escala gráfica"],c:1,e:"Definición completa."},
+{q:"37. Cambiar de datum sin transformación provoca:",a:["Error nulo","Desplazamiento de puntos","Cambio de escala","Cambio de proyección"],c:1,e:"Muy preguntado."},
+{q:"38. El elipsoide GRS80 se asocia a:",a:["WGS84","ETRS89","REGCAN95","Mercator"],c:1,e:"Dato fino."},
+{q:"39. REGCAN95 se aplica en:",a:["Península","Baleares","Canarias","Europa"],c:2,e:"Específico."},
+{q:"40. La escala expresa:",a:["Relación real-dibujo","Relación dibujo-real","Distancia real","Área real"],c:0,e:"Definición formal."},
+{q:"41. Usar unidades distintas en escala:",a:["No afecta","Rompe proporciones","Mejora precisión","Es obligatorio"],c:1,e:"Error típico."},
+{q:"42. Una escala pequeña cubre:",a:["Poco terreno","Mucho terreno","Más detalle","Menos área"],c:1,e:"Concepto clave."},
+{q:"43. La escala gráfica es útil porque:",a:["Es más exacta","Evita cálculos","Ocupa menos","No se imprime"],c:1,e:"Ventaja práctica."},
+{q:"44. Ampliar un mapa afecta a:",a:["Escala numérica","Escala gráfica","Ambas","Ninguna"],c:0,e:"Trampa clásica."},
+{q:"45. La escala natural corresponde a:",a:["1:10","1:100","1:1","0:1"],c:2,e:"Definición directa."},
+
+/* 56–80 Proyecciones */
+{q:"56. Toda proyección introduce:",a:["Errores evitables","Distorsiones","Inexactitud total","Pérdida de escala"],c:1,e:"Imposibilidad geométrica."},
+{q:"57. Una proyección conforme mantiene:",a:["Áreas","Distancias","Ángulos","Volúmenes"],c:2,e:"Clave aeronáutica."},
+{q:"58. Una proyección equivalente sacrifica:",a:["Áreas","Ángulos","Escala","Superficie"],c:1,e:"Trampa típica."},
+{q:"59. Las proyecciones equidistantes son exactas:",a:["En todo el mapa","En ciertas líneas","En los polos","En el ecuador"],c:1,e:"Líneas automecoicas."},
+{q:"60. Una proyección plana es:",a:["Cilíndrica","Cónica","Azimutal","Modificada"],c:2,e:"Clasificación."},
+{q:"61. En proyección polar el plano es tangente en:",a:["Ecuador","Un polo","Un paralelo","Greenwich"],c:1,e:"Definición."},
+{q:"62. Una proyección ecuatorial es tangente en:",a:["Polo","Ecuador","Trópico","Meridiano"],c:1,e:"Clasificación."},
+{q:"63. Una proyección horizontal es tangente en:",a:["Polo","Ecuador","Punto cualquiera","Meridiano"],c:2,e:"Definición pura."},
+{q:"64. Proyección por desarrollo implica:",a:["Plano","Superficie desarrollable","Esfera","Geoide"],c:1,e:"Cono o cilindro."},
+{q:"65. En proyección cónica los meridianos son:",a:["Paralelos","Rectas concurrentes","Curvas","Circulares"],c:1,e:"Propiedad clave."},
+{q:"66. En proyección cónica los paralelos son:",a:["Rectas","Arcos concéntricos","Curvas libres","Círculos máximos"],c:1,e:"Definición."},
+{q:"67. La proyección Lambert es:",a:["Equivalente","Conforme","Equidistante","Afiláctica"],c:1,e:"Dato directo."},
+{q:"68. Lambert utiliza un cono:",a:["Tangente","Secante","Oblicuo","Horizontal"],c:1,e:"Clave técnica."},
+{q:"69. Los paralelos de corte en Lambert son:",a:["Uno","Dos","Tres","Infinitos"],c:1,e:"Dato fino."},
+{q:"70. En Lambert la ortodrómica se representa:",a:["Curva cerrada","Recta aproximada","Círculo","Paralela"],c:1,e:"Ventaja aeronáutica."},
+{q:"71. En Lambert la loxodrómica es:",a:["Recta","Curva","Indefinida","Paralela"],c:1,e:"Trampa."},
+{q:"72. Mercator es especialmente útil para:",a:["Áreas","Rumbos constantes","Distancias","Altitudes"],c:1,e:"Uso histórico."},
+{q:"73. En Mercator los meridianos son:",a:["Curvos","Convergentes","Paralelos","Radiales"],c:2,e:"Propiedad básica."},
+{q:"74. En Mercator los paralelos son:",a:["Convergentes","Paralelos","Circulares","Curvos"],c:1,e:"Geometría."},
+{q:"75. La distorsión en Mercator aumenta hacia:",a:["Ecuador","Polos","Trópicos","Centro"],c:1,e:"Trampa típica."},
+
+/* 81–100 Topografía y cartas */
+{q:"81. La topografía ignora la esfericidad cuando:",a:["El área es grande","El área es pequeña","Siempre","Nunca"],c:1,e:"Aproximación local."},
+{q:"82. El plano de referencia topográfico es:",a:["Geoide","Elipsoide","Nivel medio del mar","Ecuador"],c:2,e:"Definición."},
+{q:"83. El sistema de planos acotados usa proyección:",a:["Cónica","Cilíndrica ortogonal","Azimutal","Esférica"],c:1,e:"Dato técnico."},
+{q:"84. Dos curvas de nivel con misma cota:",a:["Se cortan","Se superponen","No existen","Son idénticas"],c:1,e:"Regla fundamental."},
+{q:"85. Una depresión se identifica por:",a:["Curvas abiertas","Curvas con cotas decrecientes","Curvas en V","Curvas separadas"],c:1,e:"Lectura de relieve."},
+{q:"86. La simbología cartográfica busca:",a:["Decoración","Uniformidad","Normalización","Escala"],c:2,e:"Clave operativa."},
+{q:"87. El Anexo OACI que regula cartas es:",a:["Anexo 3","Anexo 4","Anexo 11","Anexo 15"],c:1,e:"Muy preguntado."},
+{q:"88. Las cartas OACI obligatorias dependen de:",a:["Aeródromo","Fase de vuelo","Tipo de aeronave","País"],c:1,e:"Relación funcional."},
+{q:"89. Una carta de navegación en ruta es:",a:["SID","STAR","ENR","IAC"],c:2,e:"Clasificación."},
+{q:"90. Una carta TRAN sirve para:",a:["Salida","Transición a aproximación","Rodaje","Ruta"],c:1,e:"Función específica."},
+{q:"91. La carta MSA muestra:",a:["Altitudes mínimas","Obstáculos","Rutas","Luces"],c:0,e:"Seguridad."},
+{q:"92. La carta de aproximación visual es:",a:["IFR","VFR","Mixta","No OACI"],c:1,e:"Clasificación."},
+{q:"93. Las cartas de aeródromo muestran:",a:["Rutas","Plataformas y pistas","Altitudes","Rumbos"],c:1,e:"Uso en tierra."},
+{q:"94. La carta de estacionamiento muestra:",a:["SID","STAR","Posiciones de parking","MSA"],c:2,e:"Función clara."},
+{q:"95. Las cartas electrónicas requieren:",a:["Nada","Certificación y control","Solo tablet","Internet"],c:1,e:"Condición normativa."},
+{q:"96. El ciclo AIRAC afecta a:",a:["Escalas","Cartas","Proyecciones","Datums"],c:1,e:"Actualización."},
+{q:"97. Una actualización urgente se publica mediante:",a:["AIP","Circular","NOTAM","Carta nueva"],c:2,e:"Trampa típica."},
+{q:"98. El objetivo principal de las cartas es:",a:["Precisión estética","Seguridad operacional","Cobertura total","Escala grande"],c:1,e:"Clave conceptual."},
+{q:"99. La cartografía aeronáutica evita ambigüedades mediante:",a:["Colores","Texto","Simbología estándar","Relieve"],c:2,e:"Normalización."},
+{q:"100. Una carta mal actualizada compromete:",a:["Estética","Eficiencia","Seguridad","Escala"],c:2,e:"Pregunta de cierre."}
+];
+
+let score=0, errors=0;
+const quiz=document.getElementById("quiz");
+
+questions.forEach(q=>{
+const div=document.createElement("div");
+div.className="question";
+div.innerHTML=`<p><b>${q.q}</b></p>`;
+const opts=document.createElement("div");
+opts.className="options";
+q.a.forEach((opt,j)=>{
+const b=document.createElement("button");
+b.innerText=String.fromCharCode(97+j)+") "+opt;
+b.onclick=()=>{
+if(b.classList.contains("correct")||b.classList.contains("wrong")) return;
+if(j===q.c){ b.classList.add("correct"); score++; }
+else{ b.classList.add("wrong"); errors++; opts.children[q.c].classList.add("correct"); }
+document.getElementById("score").innerText=`Aciertos: ${score} | Errores: ${errors}`;
+const exp=document.createElement("div");
+exp.className="explanation";
+exp.innerText=q.e;
+div.appendChild(exp);
+};
+opts.appendChild(b);
+});
+div.appendChild(opts);
+quiz.appendChild(div);
+});
+
+function finishTest(){
+const nota=Math.max(0, score - errors*0.33).toFixed(2);
+const final=document.getElementById("final");
+final.style.display="block";
+final.innerHTML=`<h2>Resultado final</h2><p><b>${nota} / 50</b></p><p><b>${nota>=25?"APROBADO":"SUSPENSO"}</b></p>`;
+}
+</script>
+</body>
+</html>
